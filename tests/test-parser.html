@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Parser Test</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; max-width: 800px; margin: 0 auto; }
+    .test-case { margin: 10px 0; padding: 10px; border: 1px solid #ccc; border-radius: 4px; }
+    .input { font-weight: bold; color: #333; }
+    .output { color: #666; margin-top: 5px; }
+    .success { background: #d4edda; border-color: #c3e6cb; }
+    .error { background: #f8d7da; border-color: #f5c6cb; }
+    .all-day { color: #007bff; }
+  </style>
+</head>
+<body>
+  <h1>Natural Language Parser Test</h1>
+  <div id="results"></div>
+
+  <script>
+    // Inline parser for testing
+    function parseNaturalLanguage(input) {
+      const trimmed = input.trim();
+      if (!trimmed) return null;
+
+      const result = { title: trimmed };
+
+      // Extract time range: HH:MM-HH:MM
+      const timeRangeMatch = /(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})/.exec(trimmed);
+      if (timeRangeMatch) {
+        const startHour = parseInt(timeRangeMatch[1]);
+        const startMin = parseInt(timeRangeMatch[2]);
+        const endHour = parseInt(timeRangeMatch[3]);
+        const endMin = parseInt(timeRangeMatch[4]);
+
+        result.startTime = `${startHour.toString().padStart(2, '0')}:${startMin.toString().padStart(2, '0')}`;
+        result.endTime = `${endHour.toString().padStart(2, '0')}:${endMin.toString().padStart(2, '0')}`;
+        result.title = trimmed.replace(timeRangeMatch[0], '').replace(/,\s*/, '').trim();
+
+        result.date = extractDate(result.title);
+        if (result.date) {
+          result.title = cleanTitle(result.title);
+        }
+        return result;
+      }
+
+      // Extract single time: HH:MM
+      const singleTimeMatch = /(?:at\s+)?(\d{1,2}):(\d{2})/.exec(trimmed);
+      if (singleTimeMatch) {
+        const hour = parseInt(singleTimeMatch[1]);
+        const minute = parseInt(singleTimeMatch[2]);
+
+        result.startTime = `${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}`;
+        result.endTime = `${(hour + 1).toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}`;
+        result.title = trimmed.replace(singleTimeMatch[0], '').replace(/,\s*/, '').trim();
+
+        result.date = extractDate(result.title);
+        if (result.date) {
+          result.title = cleanTitle(result.title);
+        }
+        return result;
+      }
+
+      // Extract date only
+      const dateMatch = extractDate(trimmed);
+      if (dateMatch) {
+        result.date = dateMatch;
+        result.title = cleanTitle(trimmed);
+        result.allDay = true;
+        return result;
+      }
+
+      // No date/time found - all-day event for today
+      result.allDay = true;
+      result.date = new Date();
+      return result;
+    }
+
+    function extractDate(text) {
+      const trimmed = text.trim();
+
+      // Try YYYY-MM-DD format
+      const isoMatch = /(\d{4})-(\d{1,2})-(\d{1,2})/.exec(trimmed);
+      if (isoMatch) {
+        const year = parseInt(isoMatch[1]);
+        const month = parseInt(isoMatch[2]) - 1;
+        const day = parseInt(isoMatch[3]);
+        const date = new Date(year, month, day);
+        if (!isNaN(date.getTime())) {
+          return date;
+        }
+      }
+
+      // Try MM/DD/YYYY or MM/DD format
+      const slashMatch = /(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?/.exec(trimmed);
+      if (slashMatch) {
+        const month = parseInt(slashMatch[1]) - 1;
+        const day = parseInt(slashMatch[2]);
+        const year = slashMatch[3] ? parseInt(slashMatch[3]) : new Date().getFullYear();
+        const date = new Date(year, month, day);
+        if (!isNaN(date.getTime())) {
+          return date;
+        }
+      }
+
+      // Try Month Day, Year (e.g., "March 6, 2026")
+      const monthDayYearMatch = /([A-Za-z]+)\s+(\d{1,2}),\s*(\d{4})/.exec(trimmed);
+      if (monthDayYearMatch) {
+        const date = parseMonthDayYear(monthDayYearMatch[1], parseInt(monthDayYearMatch[2]), parseInt(monthDayYearMatch[3]));
+        if (date) return date;
+      }
+
+      // Try Month Day (e.g., "March 6")
+      const monthDayMatch = /([A-Za-z]+)\s+(\d{1,2})/.exec(trimmed);
+      if (monthDayMatch) {
+        const date = parseMonthDayYear(monthDayMatch[1], parseInt(monthDayMatch[2]), new Date().getFullYear());
+        if (date) return date;
+      }
+
+      return null;
+    }
+
+    function parseMonthDayYear(monthName, day, year) {
+      const months = ['january', 'february', 'march', 'april', 'may', 'june',
+                      'july', 'august', 'september', 'october', 'november', 'december'];
+
+      const monthIndex = months.findIndex(m => m.toLowerCase() === monthName.toLowerCase());
+      if (monthIndex === -1) return null;
+
+      const date = new Date(year, monthIndex, day);
+      if (!isNaN(date.getTime())) {
+        return date;
+      }
+
+      return null;
+    }
+
+    function cleanTitle(text) {
+      let cleaned = text.trim();
+
+      // Remove common date patterns
+      cleaned = cleaned.replace(/\d{4}-\d{1,2}-\d{1,2}/, '');
+      cleaned = cleaned.replace(/\d{1,2}\/\d{1,2}(?:\/\d{4})?/, '');
+      cleaned = cleaned.replace(/[A-Za-z]+\s+\d{1,2},\s*\d{4}/, '');
+      cleaned = cleaned.replace(/[A-Za-z]+\s+\d{1,2}/, '');
+
+      // Remove trailing commas and spaces
+      cleaned = cleaned.replace(/^,?\s*/, '').replace(/,\s*$/, '');
+
+      return cleaned.trim();
+    }
+
+    // Test cases
+    const testCases = [
+      'Meeting, 14:00-15:00',
+      'Lunch, 12:30',
+      'Birthday party, March 6, 2026',
+      'Conference call, March 10, 2026, 10:00-11:30',
+      'Project deadline, 2026-03-15',
+      'Meeting, 03/20/2026, 10:00-11:00',
+      'Quick sync',
+      'Doctor appointment, March 6, 14:00-15:00',
+      'Team meeting, 2026-04-01, 09:00-10:00'
+    ];
+
+    const resultsDiv = document.getElementById('results');
+
+    testCases.forEach(input => {
+      const result = parseNaturalLanguage(input);
+      const div = document.createElement('div');
+      div.className = 'test-case';
+
+      if (!result || (result.title && result.title.trim() === '')) {
+        div.classList.add('error');
+        div.innerHTML = `<div class="input">❌ ${input}</div><div class="output">Failed to parse</div>`;
+      } else {
+        div.classList.add('success');
+
+        let outputHTML = `<div class="input">✓ ${input}</div>`;
+        outputHTML += `<div class="output">`;
+        outputHTML += `<strong>Title:</strong> "${result.title}"<br>`;
+
+        if (result.allDay) {
+          outputHTML += `<strong>Type:</strong> <span class="all-day">All-Day</span><br>`;
+        }
+
+        if (result.date) {
+          outputHTML += `<strong>Date:</strong> ${result.date.toDateString()}<br>`;
+        }
+
+        if (result.startTime) {
+          outputHTML += `<strong>Time:</strong> ${result.startTime}`;
+          if (result.endTime) {
+            outputHTML += ` - ${result.endTime}`;
+          }
+        }
+
+        outputHTML += `</div>`;
+        div.innerHTML = outputHTML;
+      }
+
+      resultsDiv.appendChild(div);
+    });
+  </script>
+</body>
+</html>

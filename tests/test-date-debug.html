@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head><title>Date Parser Test</title></head>
+<body>
+<h1>Date Parser Debug</h1>
+<div id="output"></div>
+
+<script>
+const months = ['january','february','march','april','may','june',
+                'july','august','september','october','november','december'];
+
+function parseMonthDayYear(monthName, day, year) {
+  const monthIndex = months.findIndex(m => m.toLowerCase() === monthName.toLowerCase());
+  if (monthIndex === -1) return null;
+  const date = new Date(year, monthIndex, day);
+  if (!isNaN(date.getTime())) return date;
+  return null;
+}
+
+function extractDate(text) {
+  const trimmed = text.trim();
+
+  // Try YYYY-MM-DD format
+  const isoMatch = /(\d{4})-(\d{1,2})-(\d{1,2})/.exec(trimmed);
+  if (isoMatch) {
+    const year = parseInt(isoMatch[1]);
+    const month = parseInt(isoMatch[2]) - 1;
+    const day = parseInt(isoMatch[3]);
+    const date = new Date(year, month, day);
+    if (!isNaN(date.getTime())) return date;
+  }
+
+  // Try MM/DD/YYYY or MM/DD format
+  const slashMatch = /(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?/.exec(trimmed);
+  if (slashMatch) {
+    const month = parseInt(slashMatch[1]) - 1;
+    const day = parseInt(slashMatch[2]);
+    const year = slashMatch[3] ? parseInt(slashMatch[3]) : new Date().getFullYear();
+    const date = new Date(year, month, day);
+    if (!isNaN(date.getTime())) return date;
+  }
+
+  // Try Month Day, Year (e.g., "March 6, 2026")
+  const monthDayYearMatch = /([A-Za-z]+)\s+(\d{1,2}),\s*(\d{4})/.exec(trimmed);
+  if (monthDayYearMatch) {
+    const date = parseMonthDayYear(monthDayYearMatch[1], parseInt(monthDayYearMatch[2]), parseInt(monthDayYearMatch[3]));
+    if (date) return date;
+  }
+
+  // Try Month Day (e.g., "March 6")
+  const monthDayMatch = /([A-Za-z]+)\s+(\d{1,2})/.exec(trimmed);
+  if (monthDayMatch) {
+    const date = parseMonthDayYear(monthDayMatch[1], parseInt(monthDayMatch[2]), new Date().getFullYear());
+    if (date) return date;
+  }
+
+  return null;
+}
+
+const tests = [
+  "March 6, 14:00-16:00",
+  "April 15, 09:00-10:00",
+  "May 20, 11:30-12:30",
+  "June 3, 15:00-17:00",
+  "July 25, 08:00-09:00",
+];
+
+let output = '';
+tests.forEach(test => {
+  const date = extractDate(test);
+  output += `<p><strong>${test}</strong><br>Result: ${date ? date.toDateString() : 'NULL'}</p>`;
+});
+document.getElementById('output').innerHTML = output;
+</script>
+</body>
+</html>

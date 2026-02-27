@@ -9,8 +9,8 @@
     "dev:frontend": "cd frontend && npm run dev",
     "build": "cd frontend && npm run build",
     "start": "node backend/src/server.js",
-    "tunnel": "npx ngrok http 3098",
-    "start:public": "concurrently -k -n server,tunnel \"npm run start\" \"sleep 4 && npx ngrok http 3098\""
+    "tunnel": "npx ngrok http 3100",
+    "start:public": "concurrently -k -n server,tunnel \"npm run start\" \"sleep 4 && npx ngrok http 3100\""
   },
   "devDependencies": {
     "concurrently": "^9.1.0"
