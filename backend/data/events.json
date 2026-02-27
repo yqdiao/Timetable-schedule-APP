@@ -1,0 +1,122 @@
+[
+  {
+    "_id": "1771990268279ctia9p6kt",
+    "title": "Standup March 3",
+    "start": "2026-03-03T01:00:00.000Z",
+    "end": "2026-03-03T01:30:00.000Z",
+    "allDay": false,
+    "category": "General",
+    "color": "#3174ad",
+    "userId": "17719901584557w2feyvur",
+    "createdAt": "2026-02-25T03:31:08.279Z",
+    "updatedAt": "2026-02-25T03:31:08.281Z"
+  },
+  {
+    "_id": "177199026828601y9j3o3o",
+    "title": "Design review March 5",
+    "start": "2026-03-05T06:00:00.000Z",
+    "end": "2026-03-05T07:00:00.000Z",
+    "allDay": false,
+    "category": "General",
+    "color": "#3174ad",
+    "userId": "17719901584557w2feyvur",
+    "createdAt": "2026-02-25T03:31:08.286Z",
+    "updatedAt": "2026-02-25T03:31:08.286Z"
+  },
+  {
+    "_id": "1771990268291879qvqejw",
+    "title": "Meeting March 7",
+    "start": "2026-03-07T02:00:00.000Z",
+    "end": "2026-03-07T03:00:00.000Z",
+    "allDay": false,
+    "category": "General",
+    "color": "#3174ad",
+    "userId": "17719901584557w2feyvur",
+    "createdAt": "2026-02-25T03:31:08.291Z",
+    "updatedAt": "2026-02-25T03:31:08.291Z"
+  },
+  {
+    "_id": "1771990268295zg1rsirpw",
+    "title": "Workshop March 10",
+    "start": "2026-03-10T05:00:00.000Z",
+    "end": "2026-03-10T06:30:00.000Z",
+    "allDay": false,
+    "category": "General",
+    "color": "#3174ad",
+    "userId": "17719901584557w2feyvur",
+    "createdAt": "2026-02-25T03:31:08.295Z",
+    "updatedAt": "2026-02-25T03:31:08.295Z"
+  },
+  {
+    "_id": "1771990268297ukc2eyeov",
+    "title": "Interview March 12",
+    "start": "2026-03-12T07:00:00.000Z",
+    "end": "2026-03-12T08:00:00.000Z",
+    "allDay": false,
+    "category": "General",
+    "color": "#3174ad",
+    "userId": "17719901584557w2feyvur",
+    "createdAt": "2026-02-25T03:31:08.297Z",
+    "updatedAt": "2026-02-25T03:31:08.297Z"
+  },
+  {
+    "_id": "1771990268299dzsq2k1ed",
+    "title": "Lunch March 15",
+    "start": "2026-03-15T04:00:00.000Z",
+    "end": "2026-03-15T05:00:00.000Z",
+    "allDay": false,
+    "category": "General",
+    "color": "#3174ad",
+    "userId": "17719901584557w2feyvur",
+    "createdAt": "2026-02-25T03:31:08.299Z",
+    "updatedAt": "2026-02-25T03:31:08.299Z"
+  },
+  {
+    "_id": "177199026830111kgnva8o",
+    "title": "Sprint planning March 17",
+    "start": "2026-03-17T01:00:00.000Z",
+    "end": "2026-03-17T02:30:00.000Z",
+    "allDay": false,
+    "category": "General",
+    "color": "#3174ad",
+    "userId": "17719901584557w2feyvur",
+    "createdAt": "2026-02-25T03:31:08.301Z",
+    "updatedAt": "2026-02-25T03:31:08.301Z"
+  },
+  {
+    "_id": "17719902683034k2xw9rvx",
+    "title": "Demo March 20",
+    "start": "2026-03-20T06:00:00.000Z",
+    "end": "2026-03-20T07:00:00.000Z",
+    "allDay": false,
+    "category": "General",
+    "color": "#3174ad",
+    "userId": "17719901584557w2feyvur",
+    "createdAt": "2026-02-25T03:31:08.303Z",
+    "updatedAt": "2026-02-25T03:31:08.303Z"
+  },
+  {
+    "_id": "1771990268305xoy3ct680",
+    "title": "Retro March 24",
+    "start": "2026-03-24T08:00:00.000Z",
+    "end": "2026-03-24T09:00:00.000Z",
+    "allDay": false,
+    "category": "General",
+    "color": "#3174ad",
+    "userId": "17719901584557w2feyvur",
+    "createdAt": "2026-02-25T03:31:08.305Z",
+    "updatedAt": "2026-02-25T03:31:08.305Z"
+  },
+  {
+    "_id": "177199026830798jolr0pr",
+    "title": "Review March 28",
+    "start": "2026-03-28T03:00:00.000Z",
+    "end": "2026-03-28T04:00:00.000Z",
+    "allDay": false,
+    "category": "General",
+    "color": "#3174ad",
+    "userId": "17719901584557w2feyvur",
+    "createdAt": "2026-02-25T03:31:08.307Z",
+    "updatedAt": "2026-02-25T03:31:08.307Z"
+  }
+]
