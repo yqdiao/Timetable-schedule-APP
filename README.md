@@ -2,7 +2,7 @@
 
 Full-stack personal timetable and schedule app (The Chinese University of Hong Kong, Shenzhen).
 
-**文档与规划**：参见上级目录下的 `timetable-app-plan/` 文件夹。
+**文档与规划**：参见 `docs/` 文件夹。
 
 ---
 
@@ -17,9 +17,9 @@ npm run build
 npm run start
 ```
 
-然后在浏览器打开 **http://localhost:5002** 即可使用整站（前端 + 接口同一端口）。
+然后在浏览器打开 **http://localhost:3100** 即可使用整站（前端 + 接口同一端口）。
 
-- 修改端口：在 `backend` 目录下创建或修改 `.env`，设置 `PORT=端口号`（如 `PORT=3000`），然后重新执行 `npm run start`。
+- 修改端口：在 `backend/.env` 中设置 `PORT=端口号`（如 `PORT=3000`），然后重新执行 `npm run start`。同时修改 `frontend/vite.config.ts` 中的 `proxy.target`。
 - 数据目录：用户与日程数据保存在 `backend/data/`（无需 MongoDB）。
 
 ---
@@ -32,7 +32,7 @@ cd frontend && npm install && cd ..
 npm run dev
 ```
 
-前端会使用 Vite 单独端口（如 http://localhost:5173），后端默认 5002；前端通过代理访问 `/api`。若 5002 被占用，可在 `backend/.env` 中设置 `PORT=5003` 等，并同步修改 `frontend/vite.config.ts` 中的 `proxy.target`。
+前端会使用 Vite 单独端口（如 http://localhost:5173），后端默认 3100；前端通过代理访问 `/api`。若修改端口，需同步修改 `backend/.env` 和 `frontend/vite.config.ts` 中的 `proxy.target`。
 
 ---
 
@@ -44,9 +44,9 @@ npm run dev
 | `npm run start` | 启动后端并对外提供网页与 API（需先执行 `build`） |
 | `npm run dev` | 同时启动后端与前端开发服务器 |
 | `npm run tunnel` | 仅启动 ngrok 公网隧道（需先在本机运行 `npm run start`） |
-| `npm run start:public` | 同时启动服务 + ngrok，获得公网访问链接 |
+| `npm run start:public` | 同时启动服务 + ngrok（会先清理端口和已有 ngrok，再启动） |
 
-部署到服务器时，在同一台机上执行 **一** 中的命令即可；若使用 Nginx 等反向代理，可将请求转发到 `http://127.0.0.1:5002`。
+部署到服务器时，在同一台机上执行 **一** 中的命令即可；若使用 Nginx 等反向代理，可将请求转发到 `http://127.0.0.1:3100`。
 
 ---
 
@@ -62,5 +62,5 @@ npm run dev
    ```bash
    npm run start:public
    ```
-   终端会打印公网 URL（形如 `https://xxxx.ngrok-free.app`），用浏览器打开即可；**无需填写 IP**。
-3. 若本机端口不是 3080，请先修改 `backend/.env` 中的 `PORT`，并同步修改 `package.json` 里 `tunnel` / `start:public` 中的端口。
+   该命令会**先清理**占用端口的进程和已有 ngrok 进程，再启动服务，可避免「端口已被占用」「ERR_NGROK_334」等关闭后重开时的问题。终端会打印公网 URL（形如 `https://xxxx.ngrok-free.app`），用浏览器打开即可；**无需填写 IP**。
+3. **修改端口**：只需修改 `backend/.env` 中的 `PORT`，`tunnel` 和 `start:public` 会自动读取该端口。

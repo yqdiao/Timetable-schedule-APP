@@ -1,1 +1,8 @@
-[]
+[
+  {
+    "_id": "17721725376474ubl82su5",
+    "email": "test@test.com",
+    "password": "$2a$10$KXWhAV3.41YbsUISxm9ey.DkNo5hhngQCZTVaj5GzFALoiqMhdRAq",
+    "createdAt": "2026-02-27T06:08:57.647Z"
+  }
+]

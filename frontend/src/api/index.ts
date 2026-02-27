@@ -3,6 +3,7 @@ import type { Event, User } from '../types';
 
 const api = axios.create({
   baseURL: '/api',
+  timeout: 15000, // 15s timeout for slow ngrok connections
 });
 
 api.interceptors.request.use((config) => {
@@ -10,8 +11,34 @@ api.interceptors.request.use((config) => {
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
+  // Required to bypass ngrok's free-tier browser warning interstitial,
+  // which otherwise returns HTML instead of JSON for API calls.
+  config.headers['ngrok-skip-browser-warning'] = '1';
   return config;
 });
+
+// Response interceptor: detect ngrok interstitial HTML returned instead of JSON
+api.interceptors.response.use(
+  (response) => {
+    // If the server returned HTML when we expected JSON, ngrok's interstitial
+    // leaked through. Retry once with the skip header (already set above).
+    const ct = response.headers['content-type'] || '';
+    if (ct.includes('text/html') && response.config.responseType !== 'blob') {
+      return Promise.reject(new Error('Received ngrok interstitial page instead of API response. Please refresh.'));
+    }
+    return response;
+  },
+  (error) => {
+    // Auto-retry once on network errors (common with ngrok tunnel restarts)
+    const config = error.config;
+    if (!config || config.__retried) return Promise.reject(error);
+    if (error.code === 'ECONNABORTED' || error.code === 'ERR_NETWORK' || !error.response) {
+      config.__retried = true;
+      return new Promise((resolve) => setTimeout(resolve, 1000)).then(() => api(config));
+    }
+    return Promise.reject(error);
+  },
+);
 
 export const authAPI = {
   register: (email: string, password: string) =>

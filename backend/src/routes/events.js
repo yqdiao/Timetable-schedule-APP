@@ -7,15 +7,26 @@ const router = express.Router();
 // Generate ID helper
 const generateId = () => Date.now().toString() + Math.random().toString(36).substr(2, 9);
 
+// Helper: extract & verify JWT, return userId or send error response
+function getUserId(req, res) {
+  const token = req.header('Authorization')?.replace('Bearer ', '');
+  if (!token) {
+    res.status(401).json({ message: 'No authentication token' });
+    return null;
+  }
+  try {
+    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'secret');
+    return decoded.userId;
+  } catch {
+    res.status(401).json({ message: 'Token is not valid' });
+    return null;
+  }
+}
+
 router.get('/', async (req, res) => {
   try {
-    const token = req.header('Authorization')?.replace('Bearer ', '');
-    if (!token) {
-      return res.status(401).json({ message: 'No authentication token' });
-    }
-
-    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'secret');
-    const userId = decoded.userId;
+    const userId = getUserId(req, res);
+    if (!userId) return;
 
     const events = await readEvents();
     const userEvents = events.filter((e) => e.userId === userId);
@@ -28,13 +39,8 @@ router.get('/', async (req, res) => {
 
 router.post('/', async (req, res) => {
   try {
-    const token = req.header('Authorization')?.replace('Bearer ', '');
-    if (!token) {
-      return res.status(401).json({ message: 'No authentication token' });
-    }
-
-    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'secret');
-    const userId = decoded.userId;
+    const userId = getUserId(req, res);
+    if (!userId) return;
 
     const events = await readEvents();
     const newEvent = {
@@ -56,13 +62,8 @@ router.post('/', async (req, res) => {
 
 router.put('/:id', async (req, res) => {
   try {
-    const token = req.header('Authorization')?.replace('Bearer ', '');
-    if (!token) {
-      return res.status(401).json({ message: 'No authentication token' });
-    }
-
-    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'secret');
-    const userId = decoded.userId;
+    const userId = getUserId(req, res);
+    if (!userId) return;
 
     const events = await readEvents();
     const eventIndex = events.findIndex(
@@ -90,13 +91,8 @@ router.put('/:id', async (req, res) => {
 
 router.delete('/:id', async (req, res) => {
   try {
-    const token = req.header('Authorization')?.replace('Bearer ', '');
-    if (!token) {
-      return res.status(401).json({ message: 'No authentication token' });
-    }
-
-    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'secret');
-    const userId = decoded.userId;
+    const userId = getUserId(req, res);
+    if (!userId) return;
 
     const events = await readEvents();
     const eventIndex = events.findIndex(
@@ -118,13 +114,8 @@ router.delete('/:id', async (req, res) => {
 
 router.put('/:id/move', async (req, res) => {
   try {
-    const token = req.header('Authorization')?.replace('Bearer ', '');
-    if (!token) {
-      return res.status(401).json({ message: 'No authentication token' });
-    }
-
-    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'secret');
-    const userId = decoded.userId;
+    const userId = getUserId(req, res);
+    if (!userId) return;
 
     const events = await readEvents();
     const eventIndex = events.findIndex(
